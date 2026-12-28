@@ -18,6 +18,8 @@ export const registry: Record<AppId, Component> = {
   files: defineAsyncComponent(loaders.files),
   terminal: defineAsyncComponent(loaders.terminal),
   editor: defineAsyncComponent(loaders.editor),
+  // Not preloaded: the PDF engine is large.
+  evince: defineAsyncComponent(() => import('./EvinceApp.vue')),
   web: defineAsyncComponent(loaders.web),
   sysmon: defineAsyncComponent(loaders.sysmon),
   settings: defineAsyncComponent(loaders.settings),

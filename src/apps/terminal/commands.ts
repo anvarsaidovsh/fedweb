@@ -58,7 +58,7 @@ const timeline = (entries: TimelineEntry[]) =>
   )
 
 const cleanPath = (arg = '') => arg.replace(/\/$/, '').toLowerCase()
-const FOLDERS = ['Projects', 'Labs', 'Experience', 'Education']
+const FOLDERS = ['Projects', 'Labs']
 
 const HELP: [string, string][] = [
   ['about', 'who I am'],
@@ -67,10 +67,10 @@ const HELP: [string, string][] = [
   ['experience', 'where I have worked'],
   ['education', 'where I studied'],
   ['contact', 'how to reach me'],
-  ['resume', 'open resume.md'],
+  ['resume', 'open my CV'],
   ['fastfetch', 'system info'],
   ['ls, cat', 'browse files'],
-  ['open <app>', 'files, web, editor, settings, sysmon…'],
+  ['open <app>', 'files, firefox, evince, editor, settings…'],
   ['theme <light|dark>', 'switch style'],
   ['wallpaper', 'next background'],
   ['lock', 'lock the screen'],
@@ -92,11 +92,9 @@ const LOGO = [
 const ls: Command = ([arg]) => {
   const dir = cleanPath(arg)
   if (!dir || dir === '~' || dir === '.')
-    return [blue(FOLDERS.map((f) => `${f}/`).join('  ')), '  ', Object.keys(DOCS).join('  ')]
+    return [blue(FOLDERS.map((f) => `${f}/`).join('  ')), '  ', [...Object.keys(DOCS), 'lebenslauf.pdf'].join('  ')]
   if (dir === 'projects') return [blue(PROJECTS.map((p) => `${p.name}/`).join('  '))]
   if (dir === 'labs') return [blue(LABS.map((p) => `${p.name.replace(/\s/g, '-')}/`).join('  '))]
-  if (dir === 'experience') return timeline(EXPERIENCE)
-  if (dir === 'education') return timeline(EDUCATION)
   return [red(`ls: cannot access '${arg}': No such file or directory`)]
 }
 
@@ -147,11 +145,11 @@ const COMMANDS: Record<string, Command> = {
     ]),
   github: () => {
     openApp('web')
-    return 'Opening Web…'
+    return 'Opening Firefox…'
   },
   resume: () => {
-    openApp('editor', 'resume.md')
-    return 'Opening resume.md…'
+    openApp('evince')
+    return 'Opening lebenslauf.pdf…'
   },
   ls,
   ll: ls,

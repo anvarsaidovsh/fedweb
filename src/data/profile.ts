@@ -5,7 +5,9 @@ export interface Project {
   name: string
   tags: string[]
   desc: string
-  url: string
+  status?: string
+  /** Link for the GitHub button. Projects without one show as private. */
+  url?: string
 }
 
 export interface TimelineEntry {
@@ -29,7 +31,7 @@ export const ME = {
   initials: 'AS',
   role: 'Middle Software Engineer',
   city: 'Tashkent, Uzbekistan',
-  bio: 'Software engineer from Tashkent. At work I build frontends in React and TypeScript. Outside work I go low-level: compilers, AI systems, local LLMs and robotics.',
+  bio: 'Software engineer in Tashkent. At work I build frontends in React and TypeScript. Outside work I go low-level: compilers, AI systems, local LLMs and robotics.',
   building: 'cnitro, Karl',
   learning: 'Zig, German',
   github: 'https://github.com/anvarsaidovsh',
@@ -42,23 +44,24 @@ export const PROJECTS: Project[] = [
   {
     id: 'cnitro',
     name: 'cnitro',
-    tags: ['C', 'C++', 'Assembly', 'Compilers'],
-    desc: 'A C/C++ compiler built from scratch in C, C++ and Assembly. The goal is to understand how programming languages work underneath, instead of relying on abstractions. A documentation website is planned.',
-    url: ME.github,
+    tags: ['C', 'C++', 'Cyclone', 'Assembly', 'Compilers'],
+    desc: 'A C/C++ compiler built from scratch in C, C++ and Assembly. The cnitro toolchain aims for memory-safe C and C++, so I am currently learning Cyclone, a memory-safe dialect of C.',
+    status: 'Active research',
+    url: 'https://github.com/TokTok/cyclone',
   },
   {
     id: 'karl',
     name: 'Karl',
-    tags: ['Python', 'AI assistant'],
-    desc: 'An AI assistant written in Python. It starts as a text and reasoning assistant, is planned to gain a voice, and later to connect to robotics for automating daily tasks.',
-    url: ME.github,
+    tags: ['Python', 'Rust', 'Go', 'AI', 'Englisch', 'Deutsch'],
+    desc: 'An AI assistant that starts with text and reasoning. Next it gets a voice, and later it will connect to robotics to automate daily tasks.',
+    status: 'Coming soon',
   },
   {
     id: 'hannah',
     name: 'Hannah',
-    tags: ['GitHub'],
-    desc: 'Project page coming soon. See the repository on GitHub.',
-    url: ME.github,
+    tags: ['Python', 'Rust', 'Go', 'AI', 'Englisch', 'Deutsch'],
+    desc: 'An AI project that works in English and German, built with Python, Rust and Go.',
+    status: 'Coming soon',
   },
 ]
 

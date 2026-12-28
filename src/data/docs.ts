@@ -29,10 +29,11 @@ const README = `Welcome to ${ME.name}'s desktop.
 This portfolio looks like Fedora Workstation with GNOME.
 Everything runs in your browser.
 
-  Files           projects, experience, education
+  Files           projects, labs, documents
   Terminal        type "help" to see the commands
   Text Editor     resume.md lives here
-  Web             links to GitHub
+  Evince          my CV as a PDF
+  Firefox         search the web, links to GitHub
   System Monitor  skills, shown as processes
   Settings        dark style, accent colour, wallpaper
 

@@ -19,7 +19,7 @@ const job = EXPERIENCE[0]
         <button class="btn primary max-sm:px-3" @click="openApp('files', 'projects')">
           <AppIcon line="folder" class="size-4" /> Projects
         </button>
-        <button class="btn max-sm:px-3" @click="openApp('editor', 'resume.md')">Resume</button>
+        <button class="btn max-sm:px-3" @click="openApp('evince')">Resume</button>
         <a class="btn max-sm:px-3" :href="ME.github" target="_blank" rel="noopener">
           GitHub <AppIcon line="ext" class="size-4" />
         </a>

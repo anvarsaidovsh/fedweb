@@ -6,7 +6,7 @@ import WindowFrame from '../components/window/WindowFrame.vue'
 import { useShell } from '../composables/useShell'
 import { useWindows, type Win } from '../composables/useWindows'
 import type { AppIconName, LineIconName } from '../data/icons'
-import { EDUCATION, EXPERIENCE, LABS, PROJECTS } from '../data/profile'
+import { LABS, PROJECTS } from '../data/profile'
 
 const props = defineProps<{ win: Win }>()
 const { openApp } = useWindows()
@@ -16,8 +16,6 @@ const PLACES: { id: string; label: string; icon: LineIconName }[] = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'projects', label: 'Projects', icon: 'star' },
   { id: 'labs', label: 'Labs', icon: 'folder' },
-  { id: 'experience', label: 'Experience', icon: 'brief' },
-  { id: 'education', label: 'Education', icon: 'cap' },
   { id: 'trash', label: 'Trash', icon: 'bin' },
 ]
 
@@ -55,7 +53,8 @@ const items = computed(() => {
   switch (path.value) {
     case 'home':
       return [
-        ...PLACES.slice(1, 5).map((p) => folder(p.id, p.label)),
+        ...PLACES.slice(1, 3).map((p) => folder(p.id, p.label)),
+        { label: 'lebenslauf.pdf', icon: 'evince' as const, open: () => openApp('evince') },
         { label: 'resume.md', icon: 'md' as const, open: () => openApp('editor', 'resume.md') },
         { label: 'README.txt', icon: 'doc' as const, open: () => openApp('editor', 'README.txt') },
       ]
@@ -75,10 +74,6 @@ const items = computed(() => {
     default:
       return []
   }
-})
-const timeline = computed(() => {
-  if (path.value === 'experience') return EXPERIENCE
-  return path.value === 'education' ? EDUCATION : null
 })
 </script>
 
@@ -117,22 +112,29 @@ const timeline = computed(() => {
             </div>
           </div>
           <p class="mb-4.5">{{ project.desc }}</p>
-          <a class="btn primary" :href="project.url" target="_blank" rel="noopener">
-            Open on GitHub <AppIcon line="ext" class="size-4" />
-          </a>
+          <div class="flex flex-wrap gap-2.5">
+            <span
+              v-if="project.status"
+              class="flex h-10 items-center rounded-[10px] bg-accent/15 px-4 font-medium ring-1 ring-accent/30"
+              >{{ project.status }}</span
+            >
+            <a
+              v-if="project.url"
+              class="btn primary"
+              :href="project.url"
+              target="_blank"
+              rel="noopener"
+            >
+              Open on GitHub <AppIcon line="ext" class="size-4" />
+            </a>
+            <span
+              v-else
+              class="flex h-10 items-center gap-2 rounded-[10px] bg-[#c64600] px-4 font-extrabold text-white"
+            >
+              <AppIcon line="lock" class="size-4" /> Private development
+            </span>
+          </div>
         </article>
-
-        <div v-else-if="timeline" class="flex max-w-170 flex-col gap-2.5">
-          <article
-            v-for="entry in timeline"
-            :key="entry.title"
-            class="rounded-xl border-l-4 border-accent bg-card px-4 py-3.5 ring-1 ring-line"
-          >
-            <b class="text-base">{{ entry.title }}</b>
-            <div class="text-[13.5px] font-semibold text-dim">{{ entry.org }} · {{ entry.when }}</div>
-            <p v-if="entry.desc" class="mt-1.5">{{ entry.desc }}</p>
-          </article>
-        </div>
 
         <div v-else class="grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-1.5">
           <button
