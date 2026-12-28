@@ -1,1 +1,130 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+
+@theme inline {
+  --color-accent: var(--accent);
+  --color-window: var(--bg);
+  --color-header: var(--hb);
+  --color-side: var(--side);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-dim: var(--dim);
+  --color-line: var(--line);
+  --color-btn: var(--btn);
+  --color-btnh: var(--btnh);
+}
+
+@theme {
+  --color-shell: #232327;
+  --font-sans: Inter, Cantarell, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fade: fade 0.2s;
+  --animate-pop: pop 0.2s var(--ease-out);
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+}
+
+/* light-dark() picks a side from color-scheme, which follows the system until
+   the visitor chooses a style. */
+:root {
+  color-scheme: light dark;
+  --accent: #3584e4;
+  --bg: light-dark(#fafafb, #1d1d20);
+  --hb: light-dark(#ffffff, #2e2e32);
+  --side: light-dark(#f0f0f2, #262629);
+  --card: light-dark(#ffffff, #323236);
+  --ink: light-dark(#1e1e22, #f6f6f7);
+  --dim: light-dark(#605f66, #a9a9b0);
+  --line: light-dark(#00000017, #ffffff17);
+  --btn: light-dark(#00000010, #ffffff14);
+  --btnh: light-dark(#0000001f, #ffffff26);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply min-w-0;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent;
+  }
+  body {
+    @apply h-dvh overflow-hidden bg-[#0b1f4a] text-[15px]/normal text-ink antialiased select-none;
+  }
+  button {
+    @apply cursor-pointer;
+  }
+  a {
+    @apply text-accent;
+  }
+  svg {
+    @apply flex-none;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+/* Only pieces repeated across several components. */
+@layer components {
+  .btn {
+    @apply inline-flex h-10 items-center gap-2 rounded-[10px] bg-btn px-4.5 font-bold text-ink transition hover:bg-btnh;
+  }
+  .btn.primary {
+    @apply bg-accent text-white hover:brightness-110;
+  }
+  .hbtn {
+    @apply inline-flex h-8.5 min-w-8.5 items-center justify-center rounded-lg px-2.5 text-sm font-semibold whitespace-nowrap hover:bg-btn disabled:cursor-default disabled:bg-transparent disabled:opacity-35 aria-pressed:bg-btnh;
+  }
+  .avatar {
+    @apply grid size-28 place-items-center rounded-full bg-accent bg-linear-145 from-white/20 to-transparent to-60% text-[42px] font-extrabold text-white;
+  }
+  .panel {
+    @apply fixed top-10 z-4500 rounded-[22px] bg-shell p-3.5 text-white shadow-2xl ring-1 ring-white/10;
+  }
+  /* Boxed list of label/value pairs */
+  .rows {
+    @apply w-full divide-y divide-line rounded-xl bg-card text-left ring-1 ring-line;
+  }
+  .rows > div {
+    @apply flex justify-between gap-3.5 px-4 py-3;
+  }
+  .rows dt {
+    @apply text-dim;
+  }
+  .rows dd {
+    @apply text-right font-semibold wrap-anywhere;
+  }
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  @apply transition-opacity duration-200;
+}
+.fade-enter-from,
+.fade-leave-to {
+  @apply opacity-0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
