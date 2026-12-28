@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anvar Saidov — Portfolio</title>
+<meta name="claude:search" content="A personal developer portfolio built as a Fedora Workstation style GNOME desktop in the browser. Visitors open apps from a dock or an Activities overview: a Files app with projects and experience, a working terminal with commands, a text editor holding the resume, a settings app that changes theme, accent colour and wallpaper, and a system monitor listing skills. Draggable, resizable windows with a lock screen and quick settings, similar to retro OS-style portfolio sites.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--accent:#3584e4;--bg:light-dark(#fafafb,#1d1d20);--hb:light-dark(#ffffff,#2e2e32);--side:light-dark(#f0f0f2,#262629);--card:light-dark(#ffffff,#323236);--ink:light-dark(#1e1e22,#f6f6f7);--dim:light-dark(#605f66,#a9a9b0);--line:light-dark(#00000017,#ffffff17);--btn:light-dark(#00000010,#ffffff14);--btnh:light-dark(#0000001f,#ffffff26);--shell:#232327}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;font:15px/1.5 Inter,Cantarell,system-ui,sans-serif;color:var(--ink);background:#0b1f4a;user-select:none;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#wall{position:fixed;inset:0;transition:background .5s}
+#top{position:fixed;top:0;left:0;right:0;height:34px;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 4px;z-index:5000;font-weight:700;font-size:14px}
+#top>button,#top>div>button{height:26px;padding:0 12px;border-radius:99px;display:flex;align-items:center;gap:8px}
+#top button:hover,#top button.open{background:#ffffff2e}
+.dots{display:flex;gap:5px;align-items:center}.dots i{width:8px;height:8px;border-radius:9px;background:#ffffff80}.dots i:first-child{width:28px;background:#fff}
+#clock{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.tray svg{width:16px;height:16px}
+#desk{position:fixed;inset:34px 0 0;z-index:1}
+</style>
+<div id="wall"></div>
+<div id="top">
+  <button id="actBtn" aria-label="Activities"><span class="dots"><i></i><i></i><i></i></span></button>
+  <button id="clock" data-panel="cal">&nbsp;</button>
+  <div><button class="tray" id="trayBtn" data-panel="qs" aria-label="Quick settings"></button></div>
+</div>
+<div id="desk"></div>
+
+<style>
+.win{position:absolute;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 18px 50px #0007,0 0 0 1px #00000026;overflow:hidden;resize:both;min-width:300px;min-height:220px;animation:pop .18s ease-out}
+.win:not(.on){box-shadow:0 6px 22px #0005,0 0 0 1px #00000026}
+.win:not(.on) .ht{opacity:.6}
+.win.max{left:0!important;top:0!important;width:100%!important;height:100%!important;border-radius:0;resize:none}
+.win.min{display:none}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.hb{height:46px;flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:0 8px;background:var(--hb);border-bottom:1px solid var(--line);touch-action:none}
+.ht{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.hl{display:flex;gap:4px;align-items:center}.hr{display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.wc{width:24px;height:24px;border-radius:50%;background:var(--btn);display:grid;place-items:center}.wc:hover{background:var(--btnh)}.wc svg{width:12px;height:12px}
+.hbtn{height:34px;min-width:34px;padding:0 10px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px}.hbtn:hover{background:var(--btn)}.hbtn.on{background:var(--btnh)}.hbtn svg{width:16px;height:16px}.hbtn:disabled{opacity:.35;cursor:default;background:none}
+.wb{flex:1;overflow:auto;user-select:text;position:relative}
+@media(max-width:700px){.win{left:0!important;top:0!important;width:100%!important;height:calc(100% - 76px)!important;border-radius:0;resize:none}.hr .wc[data-a=max]{display:none}}
+</style>
+
+<style>
+#dock{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:8px;border-radius:22px;background:#26262bd9;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:4000;box-shadow:0 0 0 1px #ffffff1a,0 10px 30px #0005;max-width:calc(100vw - 12px)}
+.di{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;position:relative;flex:none}.di:hover{background:#ffffff1f}.di svg{width:44px;height:44px}
+.di.run::after{content:'';position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:9px;background:#fff}
+.di.run.on::after{width:14px}
+.di[data-tip]:hover::before{content:attr(data-tip);position:absolute;bottom:70px;left:50%;transform:translateX(-50%);background:#1e1e22;color:#fff;padding:5px 11px;border-radius:9px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 0 0 1px #ffffff1a}
+.sep{width:1px;background:#ffffff30;margin:8px 3px;flex:none}
+@media(max-width:700px){#dock{bottom:6px;padding:5px;gap:0;border-radius:18px}.di{width:44px;height:52px}.di svg{width:34px;height:34px}.di[data-tip]:hover::before{display:none}}
+</style>
+<nav id="dock" aria-label="Dock"></nav>
+
+<style>
+#ov{position:fixed;inset:34px 0 0;z-index:3500;background:#000000b0;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);display:none;flex-direction:column;align-items:center;padding:30px 16px 120px;overflow:auto;color:#fff}
+#ov.show{display:flex;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.qwrap{position:relative;width:min(360px,100%)}.qwrap svg{position:absolute;left:14px;top:12px;width:16px;height:16px;opacity:.8}
+#q{width:100%;height:42px;border-radius:99px;border:0;padding:0 16px 0 40px;font:16px Inter,sans-serif;background:#ffffff26;color:#fff;outline:none}#q::placeholder{color:#ffffffa0}#q:focus{box-shadow:0 0 0 2px var(--accent)}
+#owins{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:28px}
+.ow{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:14px;background:#ffffff14;font-weight:600;font-size:14px}.ow:hover{background:#ffffff2a}.ow svg{width:32px;height:32px}
+.olab{margin-top:26px;font-size:13px;opacity:.7;font-weight:600}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;width:min(840px,100%);margin-top:10px}
+.ga{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 6px 12px;border-radius:18px;color:#fff;font-size:14px;font-weight:500}.ga:hover,.ga.sel{background:#ffffff1f}.ga svg{width:72px;height:72px}
+</style>
+<div id="ov" role="dialog" aria-label="Activities overview">
+  <div class="qwrap"><span id="qi"></span><input id="q" type="search" placeholder="Type to search" autocomplete="off" aria-label="Search apps"></div>
+  <div id="owins"></div>
+  <div class="olab" id="olab">Applications</div>
+  <div id="grid"></div>
+</div>
+
+<style>
+.panel{position:fixed;top:40px;z-index:4500;background:var(--shell);color:#fff;border-radius:22px;padding:14px;display:none;box-shadow:0 14px 40px #0008,0 0 0 1px #ffffff14;animation:fade .12s}
+.panel.show{display:block}
+#qs{right:8px;width:min(360px,calc(100vw - 16px))}
+.qtop{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.qtop .bat{flex:1;font-size:13px;font-weight:600;padding-left:6px;display:flex;gap:6px;align-items:center}
+.cb{width:40px;height:40px;border-radius:50%;background:#ffffff1a;display:grid;place-items:center}.cb:hover{background:#ffffff2e}.cb svg{width:16px;height:16px}
+.vol{display:flex;align-items:center;gap:12px;padding:6px 8px 14px}.vol svg{width:16px;height:16px;flex:none}.vol input{flex:1;accent-color:var(--accent)}
+.pills{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pill{height:52px;border-radius:99px;background:#ffffff1a;display:flex;align-items:center;gap:10px;padding:0 16px;text-align:left;font-weight:600;font-size:14px;line-height:1.2}
+.pill small{display:block;font-weight:400;opacity:.75;font-size:12px}
+.pill:hover{background:#ffffff2a}.pill.on{background:var(--accent)}.pill svg{width:16px;height:16px;flex:none}
+#cal{left:50%;transform:translateX(-50%);width:min(380px,calc(100vw - 16px))}
+.note{display:flex;gap:12px;background:#ffffff14;border-radius:16px;padding:12px;margin-bottom:14px}.note svg{width:36px;height:36px;flex:none}.note b{display:block;font-size:14px}.note span{font-size:13px;opacity:.8}
+.calh{font-size:13px;opacity:.8;font-weight:600}.calt{font-size:22px;font-weight:800;margin-bottom:8px}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:13px}
+.cg span{height:36px;display:grid;place-items:center;border-radius:50%}.cg .h{opacity:.55;font-weight:700;height:28px}.cg .t{background:var(--accent);font-weight:800}.cg .x{opacity:.3}
+</style>
+<div class="panel" id="qs" role="dialog" aria-label="Quick settings"></div>
+<div class="panel" id="cal" role="dialog" aria-label="Calendar"></div>
+
+<style>
+#lock{position:fixed;inset:0;z-index:9000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;gap:6px;cursor:pointer}
+#lock::before{content:'';position:absolute;inset:0;background:inherit;filter:blur(0)}
+#lock.show{display:flex}
+#lock>*{position:relative}
+#lt{font-size:clamp(72px,14vw,128px);font-weight:800;line-height:1;letter-spacing:-.02em}
+#ld{font-size:20px;font-weight:600;opacity:.9}
+#lh{position:absolute;bottom:40px;font-size:14px;opacity:.75}
+#lu{display:none;flex-direction:column;align-items:center;gap:12px}
+#lock.ask #lt,#lock.ask #ld,#lock.ask #lh{display:none}#lock.ask #lu{display:flex}
+#lock.ask{background-color:#0008}
+.lav{width:120px;height:120px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-size:44px;font-weight:800;box-shadow:0 0 0 4px #ffffff30}
+.lbtn{height:44px;padding:0 26px;border-radius:99px;background:#ffffff2a;color:#fff;font-weight:700}.lbtn:hover{background:#ffffff40}
+#toast{position:fixed;top:44px;left:50%;transform:translate(-50%,-12px);width:min(420px,calc(100vw - 16px));background:var(--shell);color:#fff;border-radius:18px;padding:14px;display:flex;gap:12px;z-index:6000;box-shadow:0 14px 40px #0008,0 0 0 1px #ffffff14;transition:.3s;opacity:0;pointer-events:none;text-align:left}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast svg{width:40px;height:40px;flex:none}#toast b{display:block;font-size:15px}#toast span{font-size:14px;opacity:.85}
+#night{position:fixed;inset:0;pointer-events:none;z-index:9999;background:#ff9a3c;mix-blend-mode:multiply;opacity:.22;display:none}
+</style>
+<div id="lock" role="dialog" aria-label="Lock screen">
+  <div id="lt"></div><div id="ld"></div><div id="lh">Click or press any key to unlock</div>
+  <div id="lu"><div class="lav">AS</div><b style="font-size:22px">Anvar Saidov</b><button class="lbtn" id="unlock">Unlock</button></div>
+</div>
+<button id="toast"></button>
+<div id="night"></div>
+
+<style>
+/* About */
+.ab{padding:28px 24px 30px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.av{width:112px;height:112px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:42px;font-weight:800;margin-bottom:14px}
+.ab h1{font-size:30px;line-height:1.1;margin:0 0 4px;font-weight:800}
+.ab .sub{color:var(--dim);font-weight:500}
+.ab p{max-width:46ch;margin:14px 0 18px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pbtn{height:40px;padding:0 18px;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;display:inline-flex;align-items:center;gap:8px;text-decoration:none}.pbtn:hover{filter:brightness(1.1)}
+.sbtn{height:40px;padding:0 18px;border-radius:10px;background:var(--btn);font-weight:700;display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none}.sbtn:hover{background:var(--btnh)}
+.pbtn svg,.sbtn svg{width:16px;height:16px;flex:none}
+.bl{width:100%;text-align:left;background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--line);margin-top:22px}
+.bl>div{padding:12px 16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px}.bl>div:first-child{border:0}
+.bl .k{color:var(--dim)}.bl .v{font-weight:600;text-align:right}
+.grp{width:100%;text-align:left;font-weight:700;font-size:15px;margin:24px 0 -12px}
+/* Files */
+.fm{display:flex;height:100%}
+.fs{width:210px;background:var(--side);padding:8px;flex:none;overflow:auto;border-right:1px solid var(--line)}
+.fs button{width:100%;display:flex;gap:12px;align-items:center;padding:9px 12px;border-radius:8px;text-align:left;font-weight:500;font-size:14px}.fs button:hover{background:var(--btn)}.fs button.on{background:var(--btnh);font-weight:700}
+.fs svg{width:16px;height:16px;flex:none}
+.fmain{flex:1;padding:16px;overflow:auto}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.fi{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:10px;font-size:13.5px;text-align:center;word-break:break-word}.fi:hover{background:var(--btn)}.fi svg{width:64px;height:64px}
+.fd{max-width:640px;padding:8px}
+.fd .top{display:flex;gap:18px;align-items:center;margin-bottom:16px}.fd .top svg{width:80px;height:80px;flex:none}
+.fd h2{margin:0;font-size:28px;line-height:1.1;font-weight:800}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tags span{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--btn)}
+.fd p{margin:0 0 18px;max-width:62ch}
+.tl{display:flex;flex-direction:column;gap:10px;max-width:680px}
+.tlc{background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--line);padding:14px 16px;border-left:4px solid var(--accent)}
+.tlc b{font-size:16px}.tlc .w{color:var(--dim);font-size:13.5px;font-weight:600}.tlc p{margin:6px 0 0}
+.empty{color:var(--dim);text-align:center;padding:50px 10px}
+@media(max-width:600px){.fs{width:52px;padding:6px}.fs span{display:none}.fs button{padding:9px;justify-content:center}}
+/* Terminal */
+.term{background:#1c1c1f;color:#f2f2f2;font:14px/1.5 'JetBrains Mono',ui-monospace,monospace;padding:10px 14px 16px;min-height:100%;cursor:text}
+.tline{white-space:pre-wrap;word-break:break-word}
+.pr{color:#8ff0a4;font-weight:700}.pa{color:#99c1f1;font-weight:700}.c1{color:#99c1f1}.c2{color:#f9f06b}.c3{color:#dc8add}.c4{color:#8ff0a4}.c5{color:#9a9996}.cr{color:#f66151}
+.term a{color:#99c1f1}
+.tin{display:flex}.tin input{flex:1;background:none;border:0;outline:none;color:inherit;font:inherit;padding:0;caret-color:#f2f2f2}
+.blk{display:inline-block;width:22px;height:14px;vertical-align:-2px}
+/* Editor */
+.ed{display:flex;height:100%;font:14px/1.6 'JetBrains Mono',ui-monospace,monospace}
+.ln{padding:14px 10px 14px 12px;text-align:right;color:var(--dim);background:var(--side);user-select:none;white-space:pre;overflow:hidden;flex:none;border-right:1px solid var(--line)}
+.ed textarea{flex:1;border:0;resize:none;padding:14px 16px;background:var(--bg);color:var(--ink);font:inherit;outline:none;white-space:pre;overflow:auto}
+.est{position:absolute;right:10px;bottom:8px;font:12px Inter,sans-serif;color:var(--dim);background:var(--hb);padding:3px 9px;border-radius:7px;box-shadow:0 0 0 1px var(--line)}
+/* Web */
+.url{height:34px;border-radius:8px;background:var(--btn);display:flex;align-items:center;gap:8px;padding:0 12px;font-size:14px;font-weight:500;color:var(--dim);width:min(420px,40vw)}.url svg{width:14px;height:14px;flex:none}
+.wp{padding:44px 28px 50px;max-width:900px;margin:auto}
+.wp h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.02em}
+.wp h1 span{color:var(--accent)}
+.wp>p{font-size:17px;color:var(--dim);max-width:60ch;margin:0 0 28px}
+.lc{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.lc a{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:14px;background:var(--card);box-shadow:0 0 0 1px var(--line);color:inherit;text-decoration:none;transition:.15s}
+.lc a:hover{box-shadow:0 0 0 2px var(--accent);transform:translateY(-2px)}
+.lc svg{width:40px;height:40px;flex:none}.lc b{display:block}.lc span{font-size:14px;color:var(--dim)}
+.wp h3{margin:34px 0 12px;font-size:18px}
+/* Settings */
+.st{display:flex;height:100%}
+.sp{flex:1;overflow:auto;padding:26px 28px}
+.sp h3{font-size:15px;font-weight:700;margin:0 0 12px}.sp section{margin-bottom:30px;max-width:620px}
+.sty{display:flex;gap:16px;flex-wrap:wrap}
+.so{display:flex;flex-direction:column;gap:8px;align-items:center;font-weight:600;font-size:14px}
+.pv{width:150px;height:94px;border-radius:12px;position:relative;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.so.on .pv{box-shadow:0 0 0 3px var(--accent)}
+.pv i{position:absolute;left:18px;top:16px;right:18px;bottom:0;border-radius:8px 8px 0 0}
+.acc{display:flex;gap:12px;flex-wrap:wrap}
+.ac{width:34px;height:34px;border-radius:50%}.ac.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.wps{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.wpo{aspect-ratio:16/10;border-radius:12px;box-shadow:0 0 0 1px var(--line);position:relative}.wpo.on{box-shadow:0 0 0 3px var(--accent)}
+.wpo span{position:absolute;left:8px;bottom:6px;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 4px #0009}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--line);padding:14px 16px}
+.row small{display:block;color:var(--dim);font-size:13px}
+.sw{width:48px;height:28px;border-radius:99px;background:var(--btnh);position:relative;flex:none}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:.15s}
+.sw.on{background:var(--accent)}.sw.on::after{left:23px}
+/* System monitor */
+.sm{padding:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.cards div{background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--line);padding:12px 14px}
+.cards b{display:block;font-size:24px;font-weight:800;line-height:1.2}.cards span{font-size:13px;color:var(--dim);font-weight:600}
+.pt{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.pt th{text-align:left;font-size:13px;color:var(--dim);font-weight:600;padding:10px 14px;border-bottom:1px solid var(--line)}
+.pt td{padding:9px 14px;border-top:1px solid var(--line)}
+.pt tr:hover td{background:var(--btn)}
+.pt td:first-child{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13.5px}
+.bd{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px}.bd::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c)}
+.pt td:last-child{color:var(--dim)}
+@media(max-width:600px){.pt td:last-child,.pt th:last-child{display:none}}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const root=document.documentElement;
+
+/* ---------- Edit your details here ---------- */
+const ME={
+  name:'Anvar Saidov',user:'anvar',initials:'AS',
+  role:'Middle Software Developer',
+  city:'Tashkent, Uzbekistan',
+  bio:'Software engineer from Tashkent. At work I build frontends in React and TypeScript. Outside work I go low-level: compilers, AI systems, local LLMs and robotics.',
+  github:'https://github.com/anvarsaidovsh',
+  github2:'https://github.com/cnitroc',
+  email:'',      // add your email to show it
+  linkedin:''    // add your LinkedIn URL to show it
+};
+const PROJECTS=[
+  {id:'cnitro',name:'cnitro',tags:['C','C++','Assembly','Compilers'],desc:'A C/C++ compiler built from scratch in C, C++ and Assembly. The goal is to understand how programming languages work underneath, instead of relying on abstractions. A documentation website is planned.',url:ME.github},
+  {id:'karl',name:'Karl',tags:['Python','AI assistant'],desc:'An AI assistant written in Python. It starts as a text and reasoning assistant, is planned to gain a voice, and later to connect to robotics for automating daily tasks.',url:ME.github},
+  {id:'hannah',name:'Hannah',tags:['GitHub'],desc:'Project page coming soon. See the repository on GitHub.',url:ME.github}
+];
+const LABS=[
+  {id:'llm',name:'Local LLMs',tags:['GGUF','Mistral','Qwen'],desc:'Running and experimenting with GGUF language models such as Mistral and Qwen on local hardware.',url:ME.github},
+  {id:'ros',name:'ROS robotics',tags:['ROS','TurtleBot','catkin'],desc:'Hands-on work with ROS and TurtleBot, building and running catkin workspaces on Ubuntu.',url:ME.github}
+];
+const EXP=[
+  {t:'Middle Software Developer',o:'SQB',w:'2026 – present',d:'Building a frontend framework as the company moves its applications from JSP to React with TypeScript.'},
+  {t:'Junior Full-Stack Developer',o:'First Coder Group',w:'2025 – 2026',d:''},
+  {t:'Ferienjob summer work program',o:'Germany',w:'Summers 2024 and 2025',d:''}
+];
+const EDU=[{t:'Bachelor of Computer and Information Engineering',o:'Inha University in Tashkent',w:'2022 – 2026',d:''}];
+const SKILLS=[
+  ['typescript','running','Daily work'],['react','running','Daily work'],['javascript','running',''],['python','running','Karl, scripting'],
+  ['c','compiling','cnitro'],['c++','compiling','cnitro'],['assembly','compiling','cnitro'],['linux','running','Fedora, Ubuntu, VMs'],
+  ['local-llm','running','GGUF models'],['ros','sleeping','TurtleBot, catkin'],['zig','learning','Hobby language'],['german','learning','Beginner, in class'],
+  ['uzbek','running','Native'],['english','running','']
+];
+const ST={running:'#33d17a',compiling:'#ff9f3d',learning:'#62a0ea',sleeping:'#9a9996'};
+/* -------------------------------------------- */
+
+const RESUME=`# ${ME.name}
+${ME.role} · ${ME.city}
+GitHub: ${ME.github.replace('https://','')}
+
+## Summary
+${ME.bio}
+
+## Experience
+${EXP.map(e=>`- ${e.o} — ${e.t} (${e.w})${e.d?'\n  '+e.d:''}`).join('\n')}
+
+## Education
+${EDU.map(e=>`- ${e.o} — ${e.t} (${e.w})`).join('\n')}
+
+## Projects
+${PROJECTS.map(p=>`- ${p.name} — ${p.desc.split('. ')[0]}.`).join('\n')}
+
+## Skills
+TypeScript, JavaScript, React, Python, C, C++, Assembly, Linux, ROS
+Learning: Zig, German
+
+## Interests
+Compilers, AI systems, local LLMs, robotics, low-level programming
+`;
+const README=`Welcome to ${ME.name}'s desktop.
+
+This portfolio looks like Fedora Workstation with GNOME.
+Everything runs in your browser.
+
+  Files           projects, experience, education
+  Terminal        type "help" to see the commands
+  Text Editor     resume.md lives here
+  Web             links to GitHub
+  System Monitor  skills, shown as processes
+  Settings        dark style, accent colour, wallpaper
+
+Tips
+  - Drag windows by their header, double-click it to maximize
+  - Resize from the bottom-right corner
+  - Activities (top left) or the Super key opens the overview
+`;
+const DOCS={'resume.md':RESUME,'README.txt':README};
+
+/* ---------- Icons ---------- */
+const gear=c=>`<svg viewBox="0 0 48 48"><g fill="${c}">${[0,1,2,3,4,5,6,7].map(i=>`<rect x="20" y="4" width="8" height="10" rx="2" transform="rotate(${i*45} 24 24)"/>`).join('')}<circle cx="24" cy="24" r="14"/></g><circle cx="24" cy="24" r="6" fill="#deddda"/></svg>`;
+const I={
+  files:`<svg viewBox="0 0 48 48"><path d="M5 13a4 4 0 0 1 4-4h11l4 4h15a4 4 0 0 1 4 4v19a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#3a7fd8"/><path d="M5 19a3 3 0 0 1 3-3h32a3 3 0 0 1 3 3v17a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#62a0ea"/></svg>`,
+  terminal:`<svg viewBox="0 0 48 48"><rect x="4" y="7" width="40" height="34" rx="7" fill="#5e5c64"/><rect x="6" y="11" width="36" height="28" rx="5" fill="#1c1c1f"/><path d="M13 19l6 5-6 5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 31h10" stroke="#8ff0a4" stroke-width="3" stroke-linecap="round"/></svg>`,
+  editor:`<svg viewBox="0 0 48 48"><rect x="9" y="5" width="30" height="38" rx="5" fill="#f6f5f4" stroke="#c0bfbc"/><path d="M15 15h18M15 21h18M15 27h12M15 33h14" stroke="#9a9996" stroke-width="2.5" stroke-linecap="round"/><path d="M30 41l12-12 3.5 3.5-12 12H30z" fill="#3584e4"/></svg>`,
+  web:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#1a5fb4"/><circle cx="24" cy="24" r="16" fill="#62a0ea"/><path d="M24 10l4.5 14h-9z" fill="#fff"/><path d="M19.5 24h9L24 38z" fill="#e01b24"/><circle cx="24" cy="24" r="2" fill="#1a5fb4"/></svg>`,
+  sysmon:`<svg viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="32" rx="7" fill="#3d3846"/><path d="M9 30h7l4-12 5 16 4-11 3 7h7" stroke="#57e389" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  settings:gear('#77767b'),
+  about:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" style="fill:var(--accent)"/><circle cx="24" cy="24" r="20" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"/><text x="24" y="30.5" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="Inter,sans-serif">AS</text></svg>`,
+  apps:`<svg viewBox="0 0 48 48"><g fill="#fff">${[14,24,34].map(y=>[14,24,34].map(x=>`<circle cx="${x}" cy="${y}" r="3.5"/>`).join('')).join('')}</g></svg>`,
+  doc:`<svg viewBox="0 0 48 48"><path d="M11 5h18l9 9v29H11z" fill="#f6f5f4" stroke="#c0bfbc"/><path d="M29 5v9h9" fill="#deddda" stroke="#c0bfbc"/><path d="M16 22h16M16 28h16M16 34h10" stroke="#9a9996" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  md:`<svg viewBox="0 0 48 48"><path d="M11 5h18l9 9v29H11z" fill="#f6f5f4" stroke="#c0bfbc"/><path d="M29 5v9h9" fill="#deddda" stroke="#c0bfbc"/><rect x="14" y="24" width="20" height="12" rx="2" style="fill:var(--accent)"/><text x="24" y="33" text-anchor="middle" font-size="8" font-weight="800" fill="#fff" font-family="Inter,sans-serif">MD</text></svg>`,
+  trash:`<svg viewBox="0 0 48 48"><path d="M12 14h24l-2 28H14z" fill="#9a9996"/><rect x="9" y="9" width="30" height="6" rx="2" fill="#77767b"/><path d="M19 20v17M24 20v17M29 20v17" stroke="#deddda" stroke-width="2"/></svg>`,
+  github:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#24292f"/><path d="M24 11a13 13 0 0 0-4.1 25.3c.6.1.9-.3.9-.6v-2.3c-3.6.8-4.4-1.6-4.4-1.6-.6-1.5-1.4-1.9-1.4-1.9-1.2-.8.1-.8.1-.8 1.3.1 2 1.3 2 1.3 1.2 2 3 1.4 3.8 1.1.1-.8.5-1.4.8-1.7-2.9-.3-5.9-1.4-5.9-6.4 0-1.4.5-2.6 1.3-3.5-.1-.3-.6-1.6.1-3.4 0 0 1.1-.3 3.6 1.3a12.4 12.4 0 0 1 6.5 0c2.5-1.7 3.6-1.3 3.6-1.3.7 1.8.3 3.1.1 3.4.8.9 1.3 2.1 1.3 3.5 0 5-3 6.1-5.9 6.4.5.4.9 1.2.9 2.4v3.6c0 .3.2.7.9.6A13 13 0 0 0 24 11z" fill="#fff"/></svg>`
+};
+const s16=d=>`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ic={
+  min:s16('<path d="M4 11h8"/>'),max:s16('<rect x="4" y="4" width="8" height="8" rx="1.5"/>'),close:s16('<path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>'),
+  back:s16('<path d="M10 3L5 8l5 5"/>'),fwd:s16('<path d="M6 3l5 5-5 5"/>'),search:s16('<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/>'),
+  wifi:s16('<path d="M1.5 6a9.5 9.5 0 0 1 13 0M3.8 8.6a6.2 6.2 0 0 1 8.4 0M6 11.1a3 3 0 0 1 4 0"/><circle cx="8" cy="13.4" r=".6" fill="currentColor"/>'),
+  vol:s16('<path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11.5 5.5a3.5 3.5 0 0 1 0 5M13.5 3.5a6.3 6.3 0 0 1 0 9"/>'),
+  bat:s16('<rect x="1.5" y="4.5" width="11.5" height="7" rx="1.5"/><path d="M14.5 7v2"/><rect x="3" y="6" width="8.5" height="4" rx=".5" fill="currentColor" stroke="none"/>'),
+  power:s16('<path d="M8 2v6M4.6 4.2a5 5 0 1 0 6.8 0"/>'),lock:s16('<rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>'),
+  gear:s16('<circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/>'),
+  moon:s16('<path d="M13 9.5A5.5 5.5 0 1 1 6.5 3a4.5 4.5 0 0 0 6.5 6.5z"/>'),sun:s16('<circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/>'),
+  bell:s16('<path d="M4 11V7a4 4 0 0 1 8 0v4l1 1H3z"/><path d="M6.5 14h3"/>'),plane:s16('<path d="M7 2.5c0-.8 2-.8 2 0V6l5 3v1.5L9 9v3l1.5 1.2v1L8 13.5l-2.5.7v-1L7 12V9l-5 1.5V9l5-3z"/>'),
+  home:s16('<path d="M2.5 7.5L8 3l5.5 4.5V13.5h-4v-4h-3v4h-4z"/>'),folder:s16('<path d="M2 4.5h4.5l1.5 1.5h6v7H2z"/>'),star:s16('<path d="M8 2l1.8 3.8 4.2.5-3.1 2.9.8 4.1L8 11.3l-3.7 2 .8-4.1L2 6.3l4.2-.5z"/>'),
+  brief:s16('<rect x="2" y="5" width="12" height="8.5" rx="1.5"/><path d="M5.5 5V3.5h5V5M2 9h12"/>'),cap:s16('<path d="M1 6l7-3 7 3-7 3z"/><path d="M4 7.5v3.5c2 1.5 6 1.5 8 0V7.5"/>'),
+  bin:s16('<path d="M3 4.5h10M6 4.5V3h4v1.5M4.5 4.5l.7 9h5.6l.7-9"/>'),palette:s16('<path d="M8 2a6 6 0 0 0 0 12c1 0 1.2-.8.8-1.5-.5-.9 0-1.7 1-1.7H12a2.5 2.5 0 0 0 2-2.5C14 4.8 11.3 2 8 2z"/><circle cx="5" cy="7" r=".8" fill="currentColor"/><circle cx="8" cy="5" r=".8" fill="currentColor"/><circle cx="11" cy="7" r=".8" fill="currentColor"/>'),
+  display:s16('<rect x="1.5" y="2.5" width="13" height="8.5" rx="1.5"/><path d="M5.5 14h5M8 11v3"/>'),info:s16('<circle cx="8" cy="8" r="6"/><path d="M8 7.2V11"/><circle cx="8" cy="5" r=".5" fill="currentColor"/>'),
+  ext:s16('<path d="M9 2.5h4.5V7M13.5 2.5L7.5 8.5M12 9.5v4H2.5V4h4"/>'),shield:s16('<path d="M8 1.5l5 2v4c0 3.3-2.2 5.6-5 7-2.8-1.4-5-3.7-5-7v-4z"/>')
+};
+
+/* ---------- Settings state ---------- */
+const ACC=[['Blue','#3584e4'],['Teal','#2190a4'],['Green','#3a944a'],['Yellow','#c88800'],['Orange','#ed5b00'],['Red','#e62d42'],['Pink','#d56199'],['Purple','#9141ac'],['Slate','#6f8396']];
+const WPS=[
+  {n:'Fedora Blue',bg:'radial-gradient(ellipse at 78% 18%,#8cc0ff 0,#8cc0ff00 38%),radial-gradient(ellipse at 18% 88%,#0a1a44 0,#0a1a4400 55%),radial-gradient(circle at 55% 65%,#3d74d6 0,#3d74d600 45%),linear-gradient(140deg,#0b1f4a 0%,#1f4fa8 50%,#6ea7f2 100%)'},
+  {n:'Night Sky',bg:'radial-gradient(ellipse at 30% 25%,#5b3fb5 0,#5b3fb500 45%),radial-gradient(ellipse at 80% 80%,#c2185b 0,#c2185b00 45%),linear-gradient(160deg,#0d0b26,#211a4d 60%,#3b1c4f)'},
+  {n:'Aurora',bg:'radial-gradient(ellipse at 20% 30%,#18b7a7 0,#18b7a700 45%),radial-gradient(ellipse at 75% 60%,#4f6bed 0,#4f6bed00 50%),linear-gradient(180deg,#041628,#0b2d4d 60%,#102a3a)'},
+  {n:'Sunset',bg:'radial-gradient(ellipse at 50% 100%,#ffb35c 0,#ffb35c00 55%),radial-gradient(ellipse at 15% 20%,#7d3cb5 0,#7d3cb500 50%),linear-gradient(180deg,#2a1747,#a2416b 65%,#f08a5d)'},
+  {n:'Graphite',bg:'radial-gradient(ellipse at 70% 30%,#4a4a52 0,#4a4a5200 50%),linear-gradient(150deg,#141417,#2b2b31 60%,#3a3a42)'}
+];
+let S={theme:null,accent:'#3584e4',wp:0,night:false,dnd:false,air:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem('anvar-os')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('anvar-os',JSON.stringify(S))}catch(e){}};
+const isDark=()=>{const t=S.theme||root.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+function apply(){
+  if(S.theme)root.dataset.theme=S.theme;
+  root.style.setProperty('--accent',S.accent);
+  $('#wall').style.background=WPS[S.wp].bg;$('#lock').style.background=WPS[S.wp].bg;
+  $('#night').style.display=S.night?'block':'none';
+  save();renderQS();if(wins.settings)APP.settings.render(wins.settings);
+}
+
+/* ---------- Window manager ---------- */
+const APPS=[
+  {id:'about',name:'About Me',w:520,h:640},
+  {id:'files',name:'Files',w:860,h:560},
+  {id:'terminal',name:'Terminal',w:740,h:460},
+  {id:'editor',name:'Text Editor',w:720,h:580},
+  {id:'web',name:'Web',w:940,h:620},
+  {id:'sysmon',name:'System Monitor',w:740,h:540},
+  {id:'settings',name:'Settings',w:820,h:580}
+];
+const wins={};let z=10,cnt=0,active=null;
+const mobile=()=>innerWidth<=700;
+
+function openApp(id,arg){
+  let w=wins[id];
+  if(w){w.el.classList.remove('min');if(arg!=null&&APP[id].go)APP[id].go(w,arg);focus(id);hideOv();return w}
+  const a=APPS.find(x=>x.id===id);if(!a)return;
+  const el=document.createElement('section');el.className='win';el.setAttribute('role','dialog');el.setAttribute('aria-label',a.name);
+  const D=$('#desk').getBoundingClientRect();
+  const W=Math.min(a.w,D.width-24),H=Math.min(a.h,D.height-100),k=cnt++%6;
+  el.style.width=W+'px';el.style.height=H+'px';
+  el.style.left=Math.max(12,Math.min((D.width-W)/2-100+k*40,D.width-W-12))+'px';
+  el.style.top=Math.max(10,Math.min(24+k*28,D.height-H-92))+'px';
+  el.innerHTML=`<header class="hb"><div class="hl"></div><div class="ht">${esc(a.name)}</div><div class="hr"><button class="wc" data-a="min" aria-label="Minimize">${ic.min}</button><button class="wc" data-a="max" aria-label="Maximize">${ic.max}</button><button class="wc" data-a="close" aria-label="Close">${ic.close}</button></div></header><div class="wb"></div>`;
+  $('#desk').append(el);
+  w={id,el,hb:el.querySelector('.hb'),hl:el.querySelector('.hl'),ht:el.querySelector('.ht'),wb:el.querySelector('.wb')};
+  wins[id]=w;APP[id].init(w,arg);wire(w);focus(id);hideOv();return w;
+}
+function wire(w){
+  const {el,hb}=w;
+  el.addEventListener('pointerdown',()=>focus(w.id));
+  hb.querySelector('.hr').addEventListener('click',e=>{const b=e.target.closest('.wc');if(!b)return;const a=b.dataset.a;if(a==='close')closeApp(w.id);else if(a==='min')minApp(w.id);else el.classList.toggle('max')});
+  hb.addEventListener('dblclick',e=>{if(!e.target.closest('button,input,a'))el.classList.toggle('max')});
+  let sx,sy,ox,oy,drag=false;
+  hb.addEventListener('pointerdown',e=>{
+    if(e.button!==0||e.target.closest('button,input,a')||mobile())return;
+    if(el.classList.contains('max')){const r=el.getBoundingClientRect();el.classList.remove('max');const nw=el.offsetWidth;el.style.left=Math.max(0,e.clientX-nw/2)+'px';el.style.top='0px';}
+    drag=true;sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;hb.setPointerCapture(e.pointerId);
+  });
+  hb.addEventListener('pointermove',e=>{
+    if(!drag)return;const D=$('#desk');
+    el.style.left=Math.min(Math.max(ox+e.clientX-sx,80-el.offsetWidth),D.clientWidth-80)+'px';
+    el.style.top=Math.min(Math.max(oy+e.clientY-sy,0),D.clientHeight-50)+'px';
+  });
+  const end=e=>{if(!drag)return;drag=false;if(e.clientY<40&&e.clientY>=0&&oy>10)el.classList.add('max')};
+  hb.addEventListener('pointerup',end);hb.addEventListener('pointercancel',()=>drag=false);
+}
+function focus(id){
+  for(const k in wins)wins[k].el.classList.remove('on');
+  const w=wins[id];if(!w){active=null;dock();return}
+  w.el.style.zIndex=++z;w.el.classList.add('on');active=id;dock();
+}
+function topWin(){let best=null,bz=-1;for(const k in wins){const w=wins[k];if(w.el.classList.contains('min'))continue;const zz=+w.el.style.zIndex;if(zz>bz){bz=zz;best=k}}return best}
+function closeApp(id){const w=wins[id];if(!w)return;APP[id].close?.(w);w.el.remove();delete wins[id];focus(topWin())}
+function minApp(id){const w=wins[id];if(!w)return;w.el.classList.add('min');w.el.classList.remove('on');focus(topWin())}
+
+/* ---------- Dock ---------- */
+const DOCK=['files','terminal','web','editor','sysmon','settings','about'];
+function dock(){
+  $('#dock').innerHTML=DOCK.map(id=>{const a=APPS.find(x=>x.id===id);return `<button class="di${wins[id]?' run':''}${active===id?' on':''}" data-dock="${id}" data-tip="${a.name}" aria-label="${a.name}">${I[id]}</button>`}).join('')
+    +`<span class="sep"></span><button class="di" data-dock="__apps" data-tip="Show Apps" aria-label="Show Apps">${I.apps}</button>`;
+}
+$('#dock').addEventListener('click',e=>{
+  const b=e.target.closest('[data-dock]');if(!b)return;const id=b.dataset.dock;
+  if(id==='__apps')return toggleOv();
+  hideOv();const w=wins[id];
+  if(!w)openApp(id);else if(w.el.classList.contains('min')){w.el.classList.remove('min');focus(id)}else if(active===id)minApp(id);else focus(id);
+});
+
+/* ---------- Overview ---------- */
+let sel=0;
+function renderOv(){
+  const q=$('#q').value.trim().toLowerCase();
+  const list=APPS.filter(a=>!q||a.name.toLowerCase().includes(q)||a.id.includes(q));
+  if(sel>=list.length)sel=0;
+  $('#grid').innerHTML=list.length?list.map((a,i)=>`<button class="ga${q&&i===sel?' sel':''}" data-open="${a.id}">${I[a.id]}<span>${a.name}</span></button>`).join(''):'<div style="grid-column:1/-1;text-align:center;opacity:.7;padding:30px">No apps found</div>';
+  const open=Object.keys(wins);
+  $('#owins').innerHTML=q?'':open.map(id=>`<button class="ow" data-dock-focus="${id}">${I[id]}${esc(APPS.find(a=>a.id===id).name)}</button>`).join('');
+  $('#olab').textContent=q?'Results':'Applications';
+  return list;
+}
+function showOv(){hidePanels();$('#ov').classList.add('show');$('#q').value='';sel=0;renderOv();if(!mobile())setTimeout(()=>$('#q').focus(),30)}
+function hideOv(){$('#ov').classList.remove('show')}
+function toggleOv(){$('#ov').classList.contains('show')?hideOv():showOv()}
+$('#qi').outerHTML=ic.search;
+$('#actBtn').addEventListener('click',toggleOv);
+$('#q').addEventListener('input',()=>{sel=0;renderOv()});
+$('#q').addEventListener('keydown',e=>{const l=renderOv();if(e.key==='Enter'&&l[sel])openApp(l[sel].id);if(e.key==='ArrowRight'||e.key==='ArrowDown'){sel=(sel+1)%Math.max(l.length,1);renderOv()}if(e.key==='ArrowLeft'||e.key==='ArrowUp'){sel=(sel-1+l.length)%Math.max(l.length,1);renderOv()}});
+$('#ov').addEventListener('click',e=>{const f=e.target.closest('[data-dock-focus]');if(f){const id=f.dataset.dockFocus;wins[id].el.classList.remove('min');focus(id);hideOv();return}if(e.target.id==='ov'||e.target.id==='grid')hideOv()});
+
+/* ---------- Top bar, panels ---------- */
+$('#trayBtn').innerHTML=ic.wifi+ic.vol+ic.bat;
+function hidePanels(){for(const p of['qs','cal']){$('#'+p).classList.remove('show')}$('#trayBtn').classList.remove('open');$('#clock').classList.remove('open')}
+function togglePanel(id){const p=$('#'+id),was=p.classList.contains('show');hidePanels();hideOv();if(!was){p.classList.add('show');(id==='qs'?$('#trayBtn'):$('#clock')).classList.add('open');if(id==='cal')renderCal()}}
+$('#trayBtn').addEventListener('click',()=>togglePanel('qs'));
+$('#clock').addEventListener('click',()=>togglePanel('cal'));
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.panel,[data-panel]'))hidePanels()});
+
+function renderQS(){
+  $('#qs').innerHTML=`<div class="qtop"><span class="bat">${ic.bat} 100%</span><button class="cb" data-q="settings" aria-label="Settings">${ic.gear}</button><button class="cb" data-q="lock" aria-label="Lock">${ic.lock}</button><button class="cb" data-q="lock" aria-label="Power off">${ic.power}</button></div>
+  <div class="vol">${ic.vol}<input type="range" id="volume" min="0" max="100" value="70" aria-label="Volume"></div>
+  <div class="pills">
+    <button class="pill on" data-q="none">${ic.wifi}<span>Wi-Fi<small>Tashkent</small></span></button>
+    <button class="pill${isDark()?' on':''}" data-q="dark">${ic.moon}<span>Dark Style</span></button>
+    <button class="pill${S.night?' on':''}" data-q="night">${ic.sun}<span>Night Light</span></button>
+    <button class="pill${S.dnd?' on':''}" data-q="dnd">${ic.bell}<span>Do Not Disturb</span></button>
+    <button class="pill${S.air?' on':''}" data-q="air">${ic.plane}<span>Airplane Mode</span></button>
+    <button class="pill" data-q="files">${ic.folder}<span>Files</span></button>
+  </div>`;
+}
+$('#qs').addEventListener('click',e=>{
+  const b=e.target.closest('[data-q]');if(!b)return;const q=b.dataset.q;
+  if(q==='dark'){S.theme=isDark()?'light':'dark';apply()}
+  else if(q==='night'){S.night=!S.night;apply()}
+  else if(q==='dnd'){S.dnd=!S.dnd;apply()}
+  else if(q==='air'){S.air=!S.air;apply();if(S.air)toast('Airplane Mode on','Links to GitHub still work. This is a website.')}
+  else if(q==='settings'){hidePanels();openApp('settings')}
+  else if(q==='files'){hidePanels();openApp('files')}
+  else if(q==='lock'){hidePanels();lock()}
+});
+
+function renderCal(){
+  const d=new Date(),y=d.getFullYear(),m=d.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),prev=new Date(y,m,0).getDate();
+  let cells='';for(let i=0;i<first;i++)cells+=`<span class="x">${prev-first+1+i}</span>`;
+  for(let i=1;i<=days;i++)cells+=`<span class="${i===d.getDate()?'t':''}">${i}</span>`;
+  const rest=(7-(first+days)%7)%7;for(let i=1;i<=rest;i++)cells+=`<span class="x">${i}</span>`;
+  $('#cal').innerHTML=`<div class="note">${I.about}<div><b>Welcome to ${esc(ME.name)}'s desktop</b><span>Try the Terminal and type help, or open Files to see projects.</span></div></div>
+  <div class="calh">${d.toLocaleDateString('en-US',{weekday:'long'})}</div><div class="calt">${d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</div>
+  <div class="cg">${['M','T','W','T','F','S','S'].map(x=>`<span class="h">${x}</span>`).join('')}${cells}</div>`;
+}
+function tick(){
+  const d=new Date(),t=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  $('#clock').textContent=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+'  '+t;
+  $('#lt').textContent=t;$('#ld').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+}
+tick();const clockTimer=setInterval(tick,5000);
+
+/* ---------- Lock, toast ---------- */
+function lock(){hideOv();const L=$('#lock');L.classList.remove('ask');L.classList.add('show')}
+$('#lock').addEventListener('click',e=>{const L=$('#lock');if(e.target.id==='unlock'){L.classList.remove('show','ask');return}if(!L.classList.contains('ask')){L.classList.add('ask');setTimeout(()=>$('#unlock').focus(),30)}});
+let tt;
+function toast(title,body,icon='about'){
+  if(S.dnd)return;const t=$('#toast');t.innerHTML=`${I[icon]||I.about}<div><b>${esc(title)}</b><span>${esc(body)}</span></div>`;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),6500);
+}
+$('#toast').addEventListener('click',()=>{$('#toast').classList.remove('show');openApp('terminal')});
+
+/* ---------- Global keys & links ---------- */
+let metaAlone=false;
+document.addEventListener('keydown',e=>{
+  if($('#lock').classList.contains('show')){if(!$('#lock').classList.contains('ask')){$('#lock').classList.add('ask');setTimeout(()=>$('#unlock').focus(),30)}return}
+  metaAlone=e.key==='Meta';
+  if(e.key==='Escape'){hidePanels();hideOv()}
+});
+document.addEventListener('keyup',e=>{if(e.key==='Meta'&&metaAlone)toggleOv();metaAlone=false});
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){e.preventDefault();openApp(o.dataset.open,o.dataset.arg??null)}});
+
+/* ---------- Apps ---------- */
+const link=(u,label,cls='sbtn')=>`<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener">${label}</a>`;
+const APP={};
+
+APP.about={init(w){
+  w.wb.innerHTML=`<div class="ab">
+    <div class="av">${esc(ME.initials)}</div>
+    <h1>${esc(ME.name)}</h1><div class="sub">${esc(ME.role)} · ${esc(ME.city)}</div>
+    <p>${esc(ME.bio)}</p>
+    <div class="btns"><button class="pbtn" data-open="files" data-arg="projects">${ic.folder} Projects</button><button class="sbtn" data-open="editor" data-arg="resume.md">Resume</button>${link(ME.github,'GitHub '+ic.ext)}</div>
+    <div class="grp">Now</div>
+    <div class="bl"><div><span class="k">Work</span><span class="v">${esc(EXP[0].t)}, ${esc(EXP[0].o)}</span></div><div><span class="k">Building</span><span class="v">cnitro, Karl</span></div><div><span class="k">Learning</span><span class="v">Zig, German</span></div></div>
+    <div class="grp">Contact</div>
+    <div class="bl"><div><span class="k">GitHub</span><span class="v"><a href="${esc(ME.github)}" target="_blank" rel="noopener">${esc(ME.github.replace('https://',''))}</a></span></div>
+    ${ME.email?`<div><span class="k">Email</span><span class="v">${esc(ME.email)}</span></div>`:''}
+    ${ME.linkedin?`<div><span class="k">LinkedIn</span><span class="v"><a href="${esc(ME.linkedin)}" target="_blank" rel="noopener">${esc(ME.linkedin.replace(/^https?:\/\//,''))}</a></span></div>`:''}
+    <div><span class="k">Location</span><span class="v">${esc(ME.city)}</span></div></div>
+  </div>`;
+}};
+
+APP.files={
+  init(w,arg){w.hist=[];w.fwd=[];w.path='home';w.hl.innerHTML=`<button class="hbtn" data-f="back" aria-label="Back">${ic.back}</button><button class="hbtn" data-f="fwd" aria-label="Forward">${ic.fwd}</button>`;
+    w.hl.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;if(b.dataset.f==='back'&&w.hist.length){w.fwd.push(w.path);w.path=w.hist.pop()}else if(b.dataset.f==='fwd'&&w.fwd.length){w.hist.push(w.path);w.path=w.fwd.pop()}this.render(w)});
+    w.wb.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)this.nav(w,b.dataset.go);const t=e.target.closest('[data-trash]');if(t)toast('jsp_templates.old','Already migrated to React. Nothing to restore.','trash')});
+    if(arg)w.path=arg;this.render(w)},
+  go(w,arg){this.nav(w,arg)},
+  nav(w,p){if(p===w.path)return;w.hist.push(w.path);w.fwd=[];w.path=p;this.render(w)},
+  render(w){
+    const p=w.path,side=[['home','Home',ic.home],['projects','Projects',ic.star],['labs','Labs',ic.folder],['experience','Experience',ic.brief],['education','Education',ic.cap],['trash','Trash',ic.bin]];
+    const titles={home:'Home',projects:'Projects',labs:'Labs',experience:'Experience',education:'Education',trash:'Trash'};
+    const pj=[...PROJECTS,...LABS].find(x=>'p:'+x.id===p);
+    w.ht.textContent=pj?(PROJECTS.includes(pj)?'Projects':'Labs')+' / '+pj.name:titles[p]||'Home';
+    w.hl.querySelector('[data-f=back]').disabled=!w.hist.length;w.hl.querySelector('[data-f=fwd]').disabled=!w.fwd.length;
+    const sideKey=pj?(PROJECTS.includes(pj)?'projects':'labs'):p;
+    const item=(go,icon,label,extra='')=>`<button class="fi" ${go}${extra}>${icon}<span>${esc(label)}</span></button>`;
+    let main='';
+    if(p==='home')main=`<div class="fgrid">${item('data-go="projects"',I.files,'Projects')}${item('data-go="labs"',I.files,'Labs')}${item('data-go="experience"',I.files,'Experience')}${item('data-go="education"',I.files,'Education')}${item('data-open="editor" data-arg="resume.md"',I.md,'resume.md')}${item('data-open="editor" data-arg="README.txt"',I.doc,'README.txt')}</div>`;
+    else if(p==='projects'||p==='labs')main=`<div class="fgrid">${(p==='projects'?PROJECTS:LABS).map(x=>item(`data-go="p:${x.id}"`,I.files,x.name)).join('')}</div>`;
+    else if(pj)main=`<div class="fd"><div class="top">${I.files}<div><h2>${esc(pj.name)}</h2><div class="tags">${pj.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div></div><p>${esc(pj.desc)}</p><div class="btns" style="justify-content:flex-start">${link(pj.url,'Open on GitHub '+ic.ext,'pbtn')}</div></div>`;
+    else if(p==='experience'||p==='education')main=`<div class="tl">${(p==='experience'?EXP:EDU).map(e=>`<div class="tlc"><b>${esc(e.t)}</b><div class="w">${esc(e.o)} · ${esc(e.w)}</div>${e.d?`<p>${esc(e.d)}</p>`:''}</div>`).join('')}</div>`;
+    else if(p==='trash')main=`<div class="fgrid">${item('data-trash="1"',I.doc,'jsp_templates.old')}</div>`;
+    w.wb.innerHTML=`<div class="fm"><div class="fs">${side.map(([k,l,i])=>`<button class="${k===sideKey?'on':''}" data-go="${k}" aria-label="${l}">${i}<span>${l}</span></button>`).join('')}</div><div class="fmain">${main}</div></div>`;
+  }
+};
+
+APP.editor={
+  init(w,arg){w.doc=arg||'resume.md';w.edits={};this.render(w)},
+  go(w,arg){this.save(w);w.doc=arg;this.render(w)},
+  save(w){const t=w.wb.querySelector('textarea');if(t)w.edits[w.doc]=t.value},
+  render(w){
+    w.ht.textContent=w.doc;
+    w.hl.innerHTML=Object.keys(DOCS).map(d=>`<button class="hbtn${d===w.doc?' on':''}" data-doc="${d}">${esc(d)}</button>`).join('');
+    w.hl.onclick=e=>{const b=e.target.closest('[data-doc]');if(b&&b.dataset.doc!==w.doc)this.go(w,b.dataset.doc)};
+    const txt=w.edits[w.doc]??DOCS[w.doc];
+    w.wb.innerHTML=`<div class="ed"><div class="ln"></div><textarea id="ed-${w.doc.replace('.','-')}" spellcheck="false" aria-label="${esc(w.doc)}"></textarea></div><div class="est">Edits stay in this tab only</div>`;
+    const ta=w.wb.querySelector('textarea'),ln=w.wb.querySelector('.ln');ta.value=txt;
+    const nums=()=>{ln.textContent=ta.value.split('\n').map((_,i)=>i+1).join('\n')};nums();
+    ta.addEventListener('input',()=>{nums();w.edits[w.doc]=ta.value});ta.addEventListener('scroll',()=>{ln.scrollTop=ta.scrollTop});
+  }
+};
+
+APP.web={init(w){
+  w.hl.innerHTML=`<button class="hbtn" disabled aria-label="Back">${ic.back}</button><button class="hbtn" disabled aria-label="Forward">${ic.fwd}</button>`;
+  w.ht.innerHTML=`<div class="url">${ic.shield}<span>about:${esc(ME.user)}</span></div>`;
+  const card=(u,icon,t,s)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${icon}<div><b>${esc(t)}</b><span>${esc(s)}</span></div></a>`;
+  w.wb.innerHTML=`<div class="wp">
+    <h1>Hi, I'm Anvar.<br><span>I build frontends and compilers.</span></h1>
+    <p>${esc(ME.bio)}</p>
+    <div class="lc">${card(ME.github,I.github,'GitHub','@'+ME.github.split('/').pop()+' · main projects')}${card(ME.github2,I.github,'GitHub (lab)','@'+ME.github2.split('/').pop()+' · where projects start')}${ME.linkedin?card(ME.linkedin,I.web,'LinkedIn',ME.linkedin.replace(/^https?:\/\//,'')):''}</div>
+    <h3>Projects</h3>
+    <div class="lc">${PROJECTS.map(p=>`<a href="#" data-open="files" data-arg="p:${p.id}">${I.files}<div><b>${esc(p.name)}</b><span>${esc(p.tags.join(' · '))}</span></div></a>`).join('')}</div>
+  </div>`;
+}};
+
+APP.sysmon={
+  init(w){const t0=Date.now();
+    w.ht.innerHTML='<span>Processes</span>';
+    w.wb.innerHTML=`<div class="sm"><div class="cards"><div><b id="upt">0s</b><span>Uptime (this visit)</span></div><div><b>${SKILLS.filter(s=>s[1]!=='sleeping').length}</b><span>Active processes</span></div><div><b>${SKILLS.filter(s=>s[1]==='learning').length}</b><span>Learning now</span></div></div>
+    <table class="pt"><thead><tr><th>Process</th><th>Status</th><th>Used for</th></tr></thead><tbody>${SKILLS.map(([n,s,u])=>`<tr><td>${esc(n)}</td><td><span class="bd" style="--c:${ST[s]}">${s}</span></td><td>${esc(u)}</td></tr>`).join('')}</tbody></table></div>`;
+    const up=w.wb.querySelector('#upt');
+    w.timer=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);up.textContent=s<60?s+'s':Math.floor(s/60)+'m '+(s%60)+'s'},1000)},
+  close(w){clearInterval(w.timer)}
+};
+
+APP.settings={
+  init(w,arg){w.pane=arg||'appearance';w.wb.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const [k,v]=b.dataset.s.split(':');
+    if(k==='pane')w.pane=v;else if(k==='theme')S.theme=v;else if(k==='acc')S.accent=v;else if(k==='wp')S.wp=+v;else if(k==='night')S.night=!S.night;apply();this.render(w)});this.render(w)},
+  go(w,arg){w.pane=arg;this.render(w)},
+  render(w){
+    const panes=[['appearance','Appearance',ic.palette],['display','Displays',ic.display],['about','About',ic.info]];
+    w.ht.textContent=panes.find(p=>p[0]===w.pane)[1];
+    const pv=(bg,win)=>`<div class="pv" style="background:${WPS[S.wp].bg}"><i style="background:${win}"></i></div>`;
+    let body='';
+    if(w.pane==='appearance')body=`<section><h3>Style</h3><div class="sty"><button class="so${!isDark()?' on':''}" data-s="theme:light">${pv(0,'#fafafb')}Default</button><button class="so${isDark()?' on':''}" data-s="theme:dark">${pv(0,'#2e2e32')}Dark</button></div></section>
+      <section><h3>Accent Color</h3><div class="acc">${ACC.map(([n,c])=>`<button class="ac${S.accent===c?' on':''}" style="background:${c}" data-s="acc:${c}" aria-label="${n}" title="${n}"></button>`).join('')}</div></section>
+      <section><h3>Background</h3><div class="wps">${WPS.map((p,i)=>`<button class="wpo${S.wp===i?' on':''}" style="background:${p.bg}" data-s="wp:${i}" aria-label="${p.n}"><span>${p.n}</span></button>`).join('')}</div></section>`;
+    else if(w.pane==='display')body=`<section><h3>Night Light</h3><div class="row"><div>Night Light<small>Warmer colours, easier on the eyes at night</small></div><button class="sw${S.night?' on':''}" role="switch" aria-checked="${S.night}" data-s="night" aria-label="Night Light"></button></div></section>`;
+    else body=`<section><div style="display:flex;justify-content:center;margin:10px 0 24px"><div class="av" style="margin:0">${esc(ME.initials)}</div></div><div class="bl" style="margin:0">
+      <div><span class="k">Device Name</span><span class="v">${esc(ME.user)}-desktop</span></div>
+      <div><span class="k">Owner</span><span class="v">${esc(ME.name)}</span></div>
+      <div><span class="k">OS</span><span class="v">Fedora Workstation look, in a browser</span></div>
+      <div><span class="k">Desktop</span><span class="v">GNOME-style</span></div>
+      <div><span class="k">Built with</span><span class="v">HTML, CSS, JavaScript</span></div>
+      <div><span class="k">Screen</span><span class="v">${innerWidth} × ${innerHeight}</span></div></div></section>`;
+    w.wb.innerHTML=`<div class="st"><div class="fs">${panes.map(([k,l,i])=>`<button class="${k===w.pane?'on':''}" data-s="pane:${k}" aria-label="${l}">${i}<span>${l}</span></button>`).join('')}</div><div class="sp">${body}</div></div>`;
+  }
+};
+
+/* ---------- Terminal ---------- */
+APP.terminal={
+  init(w){
+    w.hist=[];w.hi=0;
+    w.hl.innerHTML=`<button class="hbtn" data-t="clear" aria-label="Clear">${ic.bin}</button>`;
+    w.ht.textContent=ME.user+'@fedora:~';
+    w.wb.style.background='#1c1c1f';
+    w.wb.innerHTML=`<div class="term"><div class="out"></div><div class="tin"><span class="ps"></span>&nbsp;<input id="term-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal input"></div></div>`;
+    w.out=w.wb.querySelector('.out');w.inp=w.wb.querySelector('input');
+    w.wb.querySelector('.ps').innerHTML=this.ps();
+    w.wb.addEventListener('click',e=>{if(!getSelection().toString()&&!e.target.closest('a'))w.inp.focus()});
+    w.hl.addEventListener('click',()=>{w.out.innerHTML='';w.inp.focus()});
+    w.inp.addEventListener('keydown',e=>this.key(w,e));
+    this.print(w,`<span class="c5">Welcome! Type</span> <span class="c2">help</span> <span class="c5">to see what you can do.</span>`);
+    setTimeout(()=>{if(!mobile())w.inp.focus()},60);
+  },
+  ps(){return `<span class="pr">${ME.user}@fedora</span>:<span class="pa">~</span>$`},
+  print(w,html){const d=document.createElement('div');d.className='tline';d.innerHTML=html;w.out.append(d);w.wb.scrollTop=w.wb.scrollHeight},
+  key(w,e){
+    if(e.key==='Enter'){const c=w.inp.value;w.inp.value='';this.print(w,`${this.ps()} ${esc(c)}`);if(c.trim()){w.hist.push(c);}w.hi=w.hist.length;this.run(w,c.trim());}
+    else if(e.key==='ArrowUp'){if(w.hi>0){w.hi--;w.inp.value=w.hist[w.hi]}e.preventDefault()}
+    else if(e.key==='ArrowDown'){if(w.hi<w.hist.length){w.hi++;w.inp.value=w.hist[w.hi]||''}e.preventDefault()}
+    else if(e.key==='Tab'){e.preventDefault();const v=w.inp.value,parts=v.split(' ');
+      const pool=parts.length===1?Object.keys(CMD):parts[0]==='open'?APPS.map(a=>a.id):['resume.md','README.txt','Projects','Labs','Experience','Education'];
+      const m=pool.filter(x=>x.startsWith(parts[parts.length-1]));
+      if(m.length===1){parts[parts.length-1]=m[0];w.inp.value=parts.join(' ')+(parts.length===1?' ':'')}else if(m.length>1)this.print(w,`<span class="c5">${m.map(esc).join('  ')}</span>`)}
+    else if(e.key==='l'&&e.ctrlKey){e.preventDefault();w.out.innerHTML=''}
+    w.wb.scrollTop=w.wb.scrollHeight;
+  },
+  run(w,c){
+    if(!c)return;const [cmd,...args]=c.split(/\s+/);const f=CMD[cmd.toLowerCase()];
+    if(!f)return this.print(w,`<span class="cr">bash: ${esc(cmd)}: command not found</span>. Try <span class="c2">help</span>.`);
+    const r=f(args,w);if(r!=null)this.print(w,r);
+  }
+};
+const h=(k,v)=>`<span class="c1">${esc(k)}</span>${v}`;
+const CMD={
+  help:()=>[['about','who I am'],['projects','what I am building'],['skills','languages and tools'],['experience','where I have worked'],['education','where I studied'],['contact','how to reach me'],['resume','open resume.md'],['fastfetch','system info'],['ls, cat','browse files'],['open <app>','files, web, editor, settings, sysmon…'],['theme <light|dark>','switch style'],['wallpaper','next background'],['lock','lock the screen'],['clear','clear the screen']].map(([a,b])=>`  <span class="c2">${esc(a.padEnd(20))}</span><span class="c5">${esc(b)}</span>`).join('\n'),
+  whoami:()=>esc(ME.user),
+  about:()=>`<span class="c4">${esc(ME.name)}</span> — ${esc(ME.role)}, ${esc(ME.city)}\n${esc(ME.bio)}`,
+  projects:()=>PROJECTS.map(p=>`<span class="c2">${esc(p.name.padEnd(8))}</span> ${esc(p.desc)}`).join('\n')+`\n\n<span class="c5">Run</span> open files <span class="c5">to browse them.</span>`,
+  skills:()=>SKILLS.map(([n,s])=>`  <span style="color:${ST[s]}">●</span> ${esc(n.padEnd(12))}<span class="c5">${s}</span>`).join('\n'),
+  experience:()=>EXP.map(e=>`<span class="c2">${esc(e.w)}</span>\n  ${esc(e.t)} — ${esc(e.o)}${e.d?'\n  <span class="c5">'+esc(e.d)+'</span>':''}`).join('\n'),
+  education:()=>EDU.map(e=>`<span class="c2">${esc(e.w)}</span>\n  ${esc(e.t)}\n  ${esc(e.o)}`).join('\n'),
+  contact:()=>[h('github    ',`<a href="${esc(ME.github)}" target="_blank" rel="noopener">${esc(ME.github)}</a>`),h('github2   ',`<a href="${esc(ME.github2)}" target="_blank" rel="noopener">${esc(ME.github2)}</a>`),ME.email?h('email     ',esc(ME.email)):'',ME.linkedin?h('linkedin  ',`<a href="${esc(ME.linkedin)}" target="_blank" rel="noopener">${esc(ME.linkedin)}</a>`):'',h('location  ',esc(ME.city))].filter(Boolean).join('\n'),
+  github:()=>{openApp('web');return 'Opening Web…'},
+  resume:()=>{openApp('editor','resume.md');return 'Opening resume.md…'},
+  ls:a=>{const d=(a[0]||'').replace(/\/$/,'').toLowerCase();
+    if(!d||d==='~'||d==='.')return `<span class="c1">Projects/  Labs/  Experience/  Education/</span>  resume.md  README.txt`;
+    if(d==='projects')return PROJECTS.map(p=>`<span class="c1">${esc(p.name)}/</span>`).join('  ');
+    if(d==='labs')return LABS.map(p=>`<span class="c1">${esc(p.name.replace(/\s/g,'-'))}/</span>`).join('  ');
+    if(d==='experience')return CMD.experience();if(d==='education')return CMD.education();
+    return `<span class="cr">ls: cannot access '${esc(a[0])}': No such file or directory</span>`},
+  cat:a=>{const f=Object.keys(DOCS).find(k=>k.toLowerCase()===(a[0]||'').toLowerCase());return f?esc(DOCS[f]):`<span class="cr">cat: ${esc(a[0]||'')}: No such file or directory</span>`},
+  cd:a=>{const d=(a[0]||'').replace(/\/$/,'').toLowerCase();const m={projects:'projects',labs:'labs',experience:'experience',education:'education'};if(!d||d==='~')return null;if(m[d]){openApp('files',m[d]);return `<span class="c5">Opened ${esc(a[0])} in Files.</span>`}return `<span class="cr">cd: ${esc(a[0])}: No such file or directory</span>`},
+  open:a=>{const q=(a[0]||'').toLowerCase();const app=APPS.find(x=>x.id===q||x.name.toLowerCase()===q||x.name.toLowerCase().startsWith(q));if(!q||!app)return `usage: open <span class="c2">${APPS.map(x=>x.id).join('|')}</span>`;setTimeout(()=>openApp(app.id),0);return `Opening ${esc(app.name)}…`},
+  theme:a=>{if(a[0]!=='light'&&a[0]!=='dark')return 'usage: theme light|dark';S.theme=a[0];apply();return `Style set to ${a[0]}.`},
+  wallpaper:()=>{S.wp=(S.wp+1)%WPS.length;apply();return `Background: ${esc(WPS[S.wp].n)}`},
+  lock:()=>{setTimeout(lock,200);return 'Locking…'},
+  date:()=>esc(new Date().toString()),
+  echo:a=>esc(a.join(' ')),
+  pwd:()=>'/home/'+esc(ME.user),
+  uname:()=>'Linux fedora 6.x GNOME-in-a-browser',
+  history:(a,w)=>w.hist.map((c,i)=>`  ${String(i+1).padStart(3)}  ${esc(c)}`).join('\n'),
+  sudo:()=>`<span class="cr">${esc(ME.user)} is not in the sudoers file. This incident will be reported.</span>`,
+  'dnf':()=>`<span class="c5">Last metadata expiration check: just now.</span>\nNothing to do. You already have everything installed. Complete!`,
+  clear:(a,w)=>{w.out.innerHTML='';return null},
+  exit:()=>{setTimeout(()=>closeApp('terminal'),100);return 'logout'},
+  fastfetch:()=>{
+    const logo=['      ______      ','    /   __  \\    ','   /   / _|  \\   ','  |  _| |_    |  ','  | |_   _|   |  ','  |   |_|     |  ','   \\         /   ','    \\_______/    ','                 '];
+    const sw=Object.values(ST);
+    const info=[`<span class="pr">${esc(ME.user)}</span>@<span class="pr">fedora</span>`,'<span class="c5">────────────────</span>',h('Name: ',esc(ME.name)),h('Role: ',esc(ME.role)),h('Location: ',esc(ME.city)),h('Shell: ','bash (in a browser)'),h('DE: ','GNOME-style'),h('Projects: ',PROJECTS.map(p=>esc(p.name)).join(', ')),[...sw,'#dc8add','#f9f06b'].map(c=>`<span class="blk" style="background:${c}"></span>`).join('')];
+    return logo.map((l,i)=>`<span class="c1">${esc(l)}</span>  ${info[i]||''}`).join('\n');
+  }
+};
+CMD.neofetch=CMD.fastfetch;CMD.ll=CMD.ls;CMD.cls=CMD.clear;
+
+/* ---------- Boot ---------- */
+apply();dock();
+openApp('about');
+setTimeout(()=>toast(`Welcome to ${ME.name}'s desktop`,'Open apps from the dock or Activities. In the Terminal, type help.'),700);
+addEventListener('resize',()=>{const D=$('#desk');for(const k in wins){const el=wins[k].el;if(el.offsetLeft>D.clientWidth-80)el.style.left=Math.max(0,D.clientWidth-el.offsetWidth-12)+'px';if(el.offsetTop>D.clientHeight-50)el.style.top='10px'}});
+}
+</script>
+</body>
+</html>
