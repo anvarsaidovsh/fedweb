@@ -5,7 +5,7 @@ import WindowFrame from '../components/window/WindowFrame.vue'
 import { useSettings } from '../composables/useSettings'
 import { useWindows, type Win } from '../composables/useWindows'
 import type { AppIconName } from '../data/icons'
-import { bareUrl, handle, ME, PROJECTS } from '../data/profile'
+import { bareUrl, handle, LABS, ME, PROJECTS } from '../data/profile'
 
 defineProps<{ win: Win }>()
 const { active, openApp, closeApp } = useWindows()
@@ -37,6 +37,7 @@ interface Tab {
   reloads: number
 }
 const { isDark } = useSettings()
+const videos = [...PROJECTS, ...LABS].filter((p) => p.video)
 
 const START = `about:${ME.user}`
 const HOME = 'about:home'
@@ -210,6 +211,21 @@ function go(text: string) {
               </div>
             </button>
           </div>
+          <template v-for="p in videos" :key="p.id">
+            <h2 class="mt-8 mb-1 text-lg font-bold">
+              <button class="hover:text-accent" @click="openApp('files', `p:${p.id}`)">{{ p.name }}</button>
+            </h2>
+            <p class="mb-3 text-sm text-dim">{{ p.desc }}</p>
+            <iframe
+              class="aspect-video w-full rounded-[14px] ring-1 ring-line"
+              :class="{ 'pointer-events-none': active !== win.id }"
+              :src="`https://www.youtube-nocookie.com/embed/${p.video}`"
+              :title="`${p.name} video`"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="encrypted-media; picture-in-picture; fullscreen"
+            />
+          </template>
         </div>
         </div>
         <form

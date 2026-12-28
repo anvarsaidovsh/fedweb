@@ -6,8 +6,10 @@ export interface Project {
   tags: string[]
   desc: string
   status?: string
-  /** Link for the GitHub button. Projects without one show as private. */
+  /** Link for the button: YouTube if the project has a video, otherwise GitHub. Projects without one show as private. */
   url?: string
+  /** YouTube video id. Shown on the browser start page. */
+  video?: string
 }
 
 export interface TimelineEntry {
@@ -75,10 +77,11 @@ export const LABS: Project[] = [
   },
   {
     id: 'ros',
-    name: 'ROS robotics',
+    name: 'ROS Noetic',
     tags: ['ROS', 'TurtleBot', 'catkin'],
-    desc: 'Hands-on work with ROS and TurtleBot, building and running catkin workspaces on Ubuntu.',
-    url: ME.github,
+    desc: 'Capstone project: a TurtleBot3 Burger that drives the Autorace track with ROS Noetic, using SLAM and autonomous navigation. Built in catkin workspaces on Ubuntu.',
+    url: 'https://youtu.be/I1AJt8BBWA4',
+    video: 'I1AJt8BBWA4',
   },
 ]
 

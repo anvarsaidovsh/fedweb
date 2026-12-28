@@ -125,7 +125,7 @@ const items = computed(() => {
               target="_blank"
               rel="noopener"
             >
-              Open on GitHub <AppIcon line="ext" class="size-4" />
+              Open on {{ project.video ? 'YouTube' : 'Github' }} <AppIcon line="ext" class="size-4" />
             </a>
             <span
               v-else
